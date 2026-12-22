@@ -1,0 +1,71 @@
+/* ============================================================
+   preloader.css - loading screen styles (own file)
+   Works with js/preloader.js
+   ============================================================ */
+#pdfLoader {
+  position: fixed; inset: 0; z-index: 99999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 16px; overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, #112a6b 0%, #070f31 45%, #030817 100%);
+  transition: opacity .6s ease, visibility .6s ease, transform .6s ease;
+}
+#pdfLoader.hide { pointer-events: none; opacity: 0; visibility: hidden; transform: scale(1.07); }
+html:has(#pdfLoader:not(.hide)) { overflow: hidden; }
+#pdfLoader::before {
+  content: ''; position: absolute; inset: -60px;
+  background-image: linear-gradient(rgba(59,130,246,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,.14) 1px, transparent 1px);
+  background-size: 60px 60px;
+  -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 70%); mask-image: radial-gradient(circle, #000 10%, transparent 70%);
+  animation: ldGrid 3s linear infinite; will-change: transform;
+}
+@keyframes ldGrid { to { transform: translate(60px, 60px); } }
+#pdfLoader > * { position: relative; }
+
+.ld-scene { width: min(470px, 96vw, 62vh); height: auto; overflow: visible; margin-bottom: clamp(8px, 3vh, 26px); contain: layout paint; }
+.ld-ring { transform-origin: 220px 150px; animation: ldSpin 14s linear infinite; }
+@keyframes ldSpin { to { transform: rotate(360deg); } }
+.ld-float { animation: ldFloat 3.2s ease-in-out infinite; }
+@keyframes ldFloat { 50% { transform: translateY(-8px); } }
+
+/* pieces pop in (--d = delay) */
+.ld-pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ldPop .6s var(--d) cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes ldPop { from { opacity: 0; transform: translateY(22px) scale(.6); } to { opacity: 1; transform: none; } }
+.ld-photo { animation-name: ldPhoto; }
+@keyframes ldPhoto { from { opacity: 0; transform: translateX(-30px) rotate(-20deg) scale(.6); } to { opacity: 1; transform: rotate(var(--r)); } }
+
+/* text lines of the new file are written one by one */
+.ld-line { transform-box: fill-box; transform-origin: left; transform: scaleX(0); opacity: 0; animation: ldWrite .45s var(--d) ease-out forwards; }
+@keyframes ldWrite { to { transform: scaleX(1); opacity: 1; } }
+
+/* data packets travel from the left file to the right file */
+.ld-track { animation: ldDash 1s linear infinite; }
+@keyframes ldDash { to { stroke-dashoffset: -24; } }
+.ld-hub { transform-box: fill-box; transform-origin: center; animation: ldHub 1.4s ease-in-out infinite; }
+@keyframes ldHub { 50% { transform: scale(1.12); } }
+.ld-packet { opacity: 0; animation: ldPacket 1.35s var(--d) ease-in-out infinite; animation-delay: calc(.4s + var(--d)); }
+@keyframes ldPacket { 0% { opacity: 0; transform: translateX(0) scale(.5); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(62px) scale(1); } }
+.ld-dst { animation-name: ldPop; }
+
+.ld-star { transform-box: fill-box; transform-origin: center; animation: ldTwinkle 1.8s var(--d) ease-in-out infinite; }
+@keyframes ldTwinkle { 0%,100% { transform: scale(.35) rotate(0); opacity: .3; } 50% { transform: scale(1.1) rotate(90deg); opacity: 1; } }
+
+/* home scene: file types orbit around the logo */
+.ld-orbit { animation: ldOrbit 6s linear infinite; transform: rotate(var(--o)); }
+@keyframes ldOrbit { from { transform: rotate(var(--o)); } to { transform: rotate(calc(var(--o) + 360deg)); } }
+.ld-up { animation: ldUp 6s linear infinite; transform: rotate(calc(var(--o) * -1)); }
+@keyframes ldUp { from { transform: rotate(calc(var(--o) * -1)); } to { transform: rotate(calc(var(--o) * -1 - 360deg)); } }
+
+/* name: letters slide up one by one */
+.ld-title { display: flex; flex-wrap: wrap; justify-content: center; column-gap: .28em; max-width: 100%; font-family: var(--head-font); font-size: clamp(1.45rem, min(6.6vw, 6.5vh), 2.7rem); line-height: 1.25; color: #fff; }
+.ld-title .word { display: flex; overflow: hidden; font-weight: 900; white-space: nowrap; }
+.ld-title span { display: inline-block; transform: translateY(110%); animation: ldLetter .6s calc(.3s + var(--i) * .045s) cubic-bezier(.2,.8,.2,1) forwards; }
+.ld-title span.c { color: #5fdcf5; }
+@keyframes ldLetter { to { transform: none; } }
+.ld-tag { margin-top: 6px; font: 700 .78rem var(--mono-font); letter-spacing: 4px; text-transform: uppercase; color: var(--accent); }
+
+.ld-line-bar { width: min(280px, 74vw); height: 5px; margin-top: clamp(12px, 3vh, 24px); border-radius: 10px; background: rgba(255,255,255,.11); }
+.ld-line-bar div { width: 100%; height: 100%; transform: scaleX(0); transform-origin: left center; will-change: transform; border-radius: 10px; background: var(--grad); box-shadow: 0 0 14px rgba(34,211,238,.7); }
+.ld-status { margin-top: 11px; font: .74rem var(--mono-font); letter-spacing: 1px; color: var(--muted-light); }
+.ld-status b { margin-left: 6px; color: var(--accent); }
+@media (max-height: 460px) { .ld-scene { width: min(300px, 62vh); } .ld-tag { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ld-float, .ld-ring, .ld-orbit, #pdfLoader::before { animation: none !important; } }
