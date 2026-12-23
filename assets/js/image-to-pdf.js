@@ -406,7 +406,7 @@
   async function convert() {
     if (busy || !items.length) return;
     busy = true; hideAgain(); convertBtn.disabled = true; progressBox.hidden = false;
-    const list = items.slice(), total = list.length, base = safeName($('optName').value) || 'my-photos';
+    const list = items.slice(), total = list.length, base = safeName($('optName').value) || 'PDF-Foundry';
     try {
       setProgress(0, total, 'Starting…');
       const merging = opts.merge || total === 1;
