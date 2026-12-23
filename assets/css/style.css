@@ -532,12 +532,13 @@ html:has(#preloader:not(.hide)) { overflow: hidden; }       /* no scrolling whil
   font-size: 1.9rem;
   color: #fff;
   background: #25d366;
-  animation: waPulse 2s infinite;
-}
+  }
+/* pulse ring: moved with transform + opacity, so the phone does not repaint it every frame */
+.float-whatsapp::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: rgba(37, 211, 102, 0.65); animation: waPulse 2s infinite; }
 .float-whatsapp:hover { color: #fff; transform: scale(1.1); }
 @keyframes waPulse {
-  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.65); }
-  100% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.69); opacity: 0; }
 }
 .back-top {
   position: fixed;
@@ -565,7 +566,7 @@ body:not(.page-ready) .code-window,
 body:not(.page-ready) .float-chip,
 body:not(.page-ready) .marquee-track,
 body:not(.page-ready) .photo-box,
-body:not(.page-ready) .float-whatsapp { animation-play-state: paused; }
+body:not(.page-ready) .float-whatsapp::before { animation-play-state: paused; }
 .is-offscreen, .is-offscreen *, .is-offscreen::before { animation-play-state: paused !important; }
 
 /* 3 balls that follow the mouse (desktop only, created in main.js) */
@@ -615,7 +616,7 @@ body:not(.page-ready) .float-whatsapp { animation-play-state: paused; }
   z-index: 1;
   transition: opacity 2000ms ease-in-out, visibility 2000ms ease-in-out;
 }
-.hero-bg .slide { will-change: opacity; backface-visibility: hidden; }
+.hero-bg .slide { backface-visibility: hidden; }
 .hero-bg .slide.active { will-change: transform, opacity; opacity: 1; visibility: visible; z-index: 3; animation: cinematicZoomIn 7000ms ease-out forwards; }
 .hero-bg .slide.last-active { will-change: transform, opacity; z-index: 2; animation: cinematicZoomOut 2500ms ease-in-out forwards; }
 @keyframes cinematicZoomIn { from { transform: scale(1); } to { transform: scale(1.12); } }
@@ -893,7 +894,7 @@ textarea.form-control { min-height: 130px; }
           16. SCROLL REVEAL ANIMATIONS
      main.js adds .js on <html> and .visible on elements
    ---------------------------------------- */
-.js .reveal, .js .reveal-left, .js .reveal-right, .js .reveal-zoom { will-change: opacity, transform; opacity: 0; transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.js .reveal, .js .reveal-left, .js .reveal-right, .js .reveal-zoom { opacity: 0; transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .js .reveal { transform: translateY(45px); }
 .js .reveal-left { transform: translateX(-50px); }
 .js .reveal-right { transform: translateX(50px); }

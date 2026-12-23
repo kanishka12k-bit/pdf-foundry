@@ -98,17 +98,21 @@ const scrollBar = document.getElementById('scrollBar');
 const backTop = document.querySelector('.back-top');
 backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-let pageHeight = 0;
-function measurePage() { pageHeight = document.documentElement.scrollHeight - window.innerHeight; }
+let pageHeight = 0, backTopShown = null;
+function paintScroll() {
+  const max = pageHeight - window.innerHeight;
+  const done = max <= 0 ? 0 : window.scrollY >= max - 2 ? 1 : window.scrollY / max;
+  scrollBar.style.transform = 'scaleX(' + done + ')';
+  const show = window.scrollY > 500;
+  if (show !== backTopShown) { backTopShown = show; backTop.classList.toggle('show', show); }
+}
+/* the page height changes while scrolling (sections render late), so keep measuring it */
+function measurePage() { pageHeight = document.documentElement.scrollHeight; paintScroll(); }
 measurePage();
 window.addEventListener('load', measurePage);
 window.addEventListener('resize', measurePage);
-let backTopShown = null;
-onScrollFrame(() => {
-  scrollBar.style.transform = 'scaleX(' + (pageHeight > 0 ? Math.min(1, window.scrollY / pageHeight) : 0) + ')';
-  const show = window.scrollY > 500;
-  if (show !== backTopShown) { backTopShown = show; backTop.classList.toggle('show', show); }
-});
+if ('ResizeObserver' in window) new ResizeObserver(measurePage).observe(document.body);
+onScrollFrame(paintScroll);
 
 /* ── 6. Technology ticker: copy the items once so it loops forever ── */
 document.querySelectorAll('.marquee-track').forEach(track => {

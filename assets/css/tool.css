@@ -250,6 +250,6 @@ body > .thumb.sortable-drag { list-style: none; transition: none; cursor: grabbi
 .work-shot:hover { transform: translateY(-6px); }
 
 /* ---------- speed: skip drawing sections that are far below the screen ---------- */
-.section:not(.tool-section), .cta-band, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+
 .thumb-grid, .file-list { contain: layout style; }
 .tool-card, .step-card, .feat, .how-card { backface-visibility: hidden; }

@@ -94,7 +94,7 @@
   let seen = false;
   try { seen = sessionStorage.getItem('kws-pdf-seen-' + scene) === '1'; } catch (e) { }
   const MIN = seen ? 1500 : 2400;
-  const MAX = 12000;
+  const MAX = 4000;
   const t0 = performance.now();
   let loaded = document.readyState === 'complete', done = false, last = -1;
   window.addEventListener('load', () => { loaded = true; });

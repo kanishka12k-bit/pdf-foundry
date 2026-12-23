@@ -34,6 +34,7 @@
   const ctx = canvas.getContext('2d');
   let dots = [];
   let visible = true;
+  let tick = 0;
 
   function resize() {
     canvas.width = canvas.offsetWidth;
@@ -48,30 +49,38 @@
     }));
   }
 
+  /* the dots drift slowly, so 30 drawings a second look the same and cost half as much.
+     Lines of the same strength are drawn together, which is far cheaper than one by one. */
+  const SHADES = 6;
   function draw() {
-    if (visible && !document.hidden && document.body.classList.contains('page-ready')) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      dots.forEach((d, i) => {
-        d.x = (d.x + d.vx + canvas.width) % canvas.width;
-        d.y = (d.y + d.vy + canvas.height) % canvas.height;
-        ctx.fillStyle = 'rgba(56,189,248,.7)';
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fill();
-        for (let j = i + 1; j < dots.length; j++) {
-          const dx = d.x - dots[j].x, dy = d.y - dots[j].y;
-          const sq = dx * dx + dy * dy;                       // no square root unless needed
-          if (sq < 14400) {
-            ctx.strokeStyle = `rgba(56,189,248,${0.18 * (1 - Math.sqrt(sq) / 120)})`;
-            ctx.beginPath();
-            ctx.moveTo(d.x, d.y);
-            ctx.lineTo(dots[j].x, dots[j].y);
-            ctx.stroke();
-          }
-        }
-      });
-    }
     requestAnimationFrame(draw);
+    if (++tick % 2 || !visible || document.hidden || !document.body.classList.contains('page-ready')) return;
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(56,189,248,.7)';
+    ctx.beginPath();
+    dots.forEach(d => {
+      d.x = (d.x + d.vx * 2 + w) % w;
+      d.y = (d.y + d.vy * 2 + h) % h;
+      ctx.moveTo(d.x + d.r, d.y);
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    });
+    ctx.fill();
+    const paths = Array.from({ length: SHADES }, () => new Path2D());
+    for (let i = 0; i < dots.length; i++) {
+      for (let j = i + 1; j < dots.length; j++) {
+        const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+        const sq = dx * dx + dy * dy;
+        if (sq >= 14400) continue;
+        const path = paths[Math.min(SHADES - 1, Math.floor((1 - Math.sqrt(sq) / 120) * SHADES))];
+        path.moveTo(dots[i].x, dots[i].y);
+        path.lineTo(dots[j].x, dots[j].y);
+      }
+    }
+    paths.forEach((path, k) => {
+      ctx.strokeStyle = `rgba(56,189,248,${0.18 * (k + 0.5) / SHADES})`;
+      ctx.stroke(path);
+    });
   }
 
   new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(canvas);
